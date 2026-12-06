@@ -555,3 +555,34 @@ def test_full_guides_clarify_pack_summary_does_not_replace_legacy_payload_channe
     assert "the full `analysis_history.context_snapshot` is not persisted" in guide_en
     assert "does not disable current-run `AnalysisContextPack` construction" in guide_en
     assert "There is no runtime pack master switch" in guide_en
+
+
+def test_guides_lock_nonpositive_volume_ratio_null_contract() -> None:
+    pack = _read_doc()
+    guide = FULL_GUIDE_PATH.read_text(encoding="utf-8")
+    guide_en = FULL_GUIDE_EN_PATH.read_text(encoding="utf-8")
+
+    for token in (
+        "日线 `volume_ratio` 的前期均量非正时返回 `null`",
+        "历史记录中已有的无穷值在读取上下文时也返回 `null`",
+        "`get_daily_history` 与 SQLite 日线缓存重建使用同一个空值",
+        "不把不可计算的量比导出成 NaN",
+    ):
+        assert token in pack
+
+    for token in (
+        "`get_daily_history` 的 `volume_ratio` 在前期均量非正、无法计算时为 `null`（首根日线仍为 `1.0`）",
+        "旧缓存中已有的有限量比保留原值",
+        "首次读取与命中缓存时，缺失的日涨跌幅（例如长桥首根日线的 `pct_chg`）均返回 `null`",
+        "价格或成交量恒定时，`get_volume_analysis` 的量价相关系数返回 `null`，其余指标照常返回",
+    ):
+        assert token in guide
+
+    for token in (
+        "`get_daily_history` returns `volume_ratio: null` when the prior average volume is nonpositive "
+        "and the ratio cannot be calculated (the first daily bar remains `1.0`)",
+        "Previously cached finite ratios retain their stored values",
+        "Missing daily changes such as the first Longbridge bar’s `pct_chg` return `null` on both fetch and cache reads",
+        "If price or volume is constant, `get_volume_analysis` returns `null` for the correlation and includes the other metrics",
+    ):
+        assert token in guide_en
